@@ -1,0 +1,70 @@
+import random
+
+
+def choose_difficulty():
+    levels = {
+        "1": ("Easy", 1, 50, 10),
+        "2": ("Medium", 1, 100, 7),
+        "3": ("Hard", 1, 500, 9),
+    }
+    print("Choose a difficulty:")
+    for key, (name, low, high, tries) in levels.items():
+        print(f"  {key}. {name} (number between {low}-{high}, {tries} attempts)")
+
+    while True:
+        choice = input("Enter 1, 2 or 3: ").strip()
+        if choice in levels:
+            return levels[choice]
+        print("Invalid choice, try again.")
+
+
+def play_round():
+    name, low, high, max_tries = choose_difficulty()
+    secret = random.randint(low, high)
+    print(f"\n{name} mode: I'm thinking of a number between {low} and {high}.")
+    print(f"You have {max_tries} attempts.\n")
+
+    for attempt in range(1, max_tries + 1):
+        while True:
+            guess_text = input(f"Attempt {attempt}/{max_tries} - your guess: ").strip()
+            try:
+                guess = int(guess_text)
+                break
+            except ValueError:
+                print("Please enter a whole number.")
+
+        if guess < secret:
+            print("Too low!")
+        elif guess > secret:
+            print("Too high!")
+        else:
+            print(f"\nCorrect! You got it in {attempt} attempt(s).")
+            return attempt
+
+        remaining = max_tries - attempt
+        if remaining:
+            print(f"{remaining} attempt(s) left.\n")
+
+    print(f"\nOut of attempts! The number was {secret}.")
+    return None
+
+
+def main():
+    print("=== Number Guessing Game ===\n")
+    best = None
+    while True:
+        result = play_round()
+        if result is not None and (best is None or result < best):
+            best = result
+        if best is not None:
+            print(f"Your best score this session: {best} attempt(s)")
+
+        again = input("\nPlay again? (y/n): ").strip().lower()
+        if again != "y":
+            print("Thanks for playing!")
+            break
+        print()
+
+
+if __name__ == "__main__":
+    main()
